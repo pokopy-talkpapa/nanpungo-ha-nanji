@@ -642,15 +642,13 @@ function refreshDialog(){
     const start = toMinuteBase(curHour, curMin);
     const end   = start + addedMinutes;
 
-    // Goを押した瞬間に扇形は消す（針の動きに集中させる）
-const moved = addedMinutes;
-wedgeBaseMinOverride = null;
-suppressWedgeUpdateOnAnimEnd = false;
-addedMinutes = 0;
-updateWedge();
+    // Go中は「問題文」を表示したまま、扇形も残す（答え表示のタイミングで消す）
+    const moved = addedMinutes;
+    // 扇形の開始位置を「Goを押した時刻」に固定（移動先でチラつかないように）
+    wedgeBaseMinOverride = startMin;
+    suppressWedgeUpdateOnAnimEnd = true;
+    setDialog(`${startHour}時${startMin}分の${moved}分後は？`);
 
-// 針が動いている間は「問題文」を出したままにする
-setDialog(`${startHour}時${startMin}分の${moved}分後は？`);
     animateToMinuteValue(end, {durationMs: 1000});
 
 
@@ -661,9 +659,12 @@ setDialog(`${startHour}時${startMin}分の${moved}分後は？`);
       if (animating) return;
       sfxDone();
       syncSelectToState();
-wedgeBaseMinOverride = null;
-suppressWedgeUpdateOnAnimEnd = false;
-setDialog(`${startHour}時${startMin}分の${moved}分後は、${target.h}時${target.m}分`);
+      // 答え表示と同時に扇形を消す
+      addedMinutes = 0;
+      wedgeBaseMinOverride = null;
+      suppressWedgeUpdateOnAnimEnd = false;
+      updateWedge();
+      setDialog(`${startHour}時${startMin}分の${moved}分後は、${target.h}時${target.m}分`);
     }, 1100);
   });
 
